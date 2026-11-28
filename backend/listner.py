@@ -1,49 +1,34 @@
-import speech_recognition as sr
-recognizer = sr.Recognizer()
-'''
+import sounddevice as sd
+import queue
+import json
+from vosk import Model, KaldiRecognizer
 
+model = Model("vosk-model-en-us-0.22-lgraph")
+rec = KaldiRecognizer(model, 16000)
 
-with sr.Microphone() as mic:
-    recognizer.adjust_for_ambient_noise(mic, duration=1)
+audio_queue = queue.Queue()
 
-while True:
-    try:
-        with sr.Microphone() as mic:
-            print("Listening...")
+def callback(indata, frames, time, status):
+    audio_queue.put(bytes(indata))
 
-            audio = recognizer.listen(mic)
+print("Listening...")
 
-            text = recognizer.recognize_google(audio)
+with sd.RawInputStream(
+    samplerate=16000,
+    blocksize=8000,
+    dtype="int16",
+    channels=1,
+    callback=callback
+):
+    while True:
+        data = audio_queue.get()
 
-            text = text.lower()
+        if rec.AcceptWaveform(data):
+            result = json.loads(rec.Result())
+            text = result.get("text", "")
 
-            print("You said:", text)
+            if text:
+                print("You said:", text)
 
-    except sr.UnknownValueError:
-        print("Couldn't understand audio")
-
-    except sr.RequestError as e:
-        print("API error:", e)
-
-    except KeyboardInterrupt:
-        print("Stopped listening")
-        break
-        
-        '''
-
-
-recognizer = sr.Recognizer()
-
-with sr.Microphone() as source:
-  print("Adjusting for ambient noise...")
-  recognizer.adjust_for_ambient_noise(source, duration=0.5)
-  print("Listening...")
-  audio = recognizer.listen(source)
-
-try:
-  text = recognizer.recognize_google(audio)
-  print("You said:", text)
-except sr.UnknownValueError:
-  print("Could not understand audio.")
-except sr.RequestError as e:
-  print("API error:", e)
+                if "exit" in text:
+                    break
