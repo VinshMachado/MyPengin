@@ -34,7 +34,7 @@ function ChatInterFace() {
 
       {/* Header */}
       <header className="p-4 border-b border-slate-800">
-        <h1 className="text-xl font-semibold">AI Chatbot</h1>
+        <h1 className="text-xl font-semibold">PenGin Assistant</h1>
         <p className="text-sm text-slate-400">Online</p>
       </header>
 
