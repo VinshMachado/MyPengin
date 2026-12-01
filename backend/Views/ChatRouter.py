@@ -5,4 +5,4 @@ router = APIRouter()
 
 @router.post("/")
 async def ChatRouter(chat_request: ChatRequest):
-    return await ollama_chat(chat_request.modelName, chat_request.Messages)
+    return await ollama_chat(chat_request.modelName, chat_request.Messages,chat_request.isSpeaking)

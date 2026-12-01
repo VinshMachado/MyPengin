@@ -10,3 +10,4 @@ class message(BaseModel):
 class ChatRequest(BaseModel):
     modelName: str
     Messages: list[message]
+    isSpeaking: bool=True
