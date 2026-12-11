@@ -3,6 +3,8 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 from pydantic import BaseModel
+from Tools.TextToSpeech import Speak;
+import subprocess
 
 router = APIRouter()
 llm = ChatOllama(model="hf.co/machadovinish/LinuxTerminalAssistant-GGUF:Q4_K_M", temperature=0.1)
@@ -45,5 +47,6 @@ async def ChatRouter(chat_request: ChatRequest):
 
     chain = prompt | llm | StrOutputParser()
     res = await chain.ainvoke({"question": question, "context": context})
+    #Speak(res)
 
     return {"reply": res}
