@@ -4,6 +4,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 from pydantic import BaseModel
 from Tools.TextToSpeech import Speak;
+from Tools.Commandexecutor import ExecuteInTerminal 
 import subprocess
 
 router = APIRouter()
@@ -48,5 +49,7 @@ async def ChatRouter(chat_request: ChatRequest):
     chain = prompt | llm | StrOutputParser()
     res = await chain.ainvoke({"question": question, "context": context})
     Speak(res)
+    ExecuteInTerminal(res)
+
 
     return {"reply": res}
