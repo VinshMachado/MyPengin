@@ -2,3 +2,5 @@ faster-whisper
 pyttsx3
 fastapi
 pyaudio
+piper-tts
+openwakeword

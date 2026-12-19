@@ -1,36 +1,36 @@
-import { useState, useRef, useEffect } from 'react'
-import { fetchBotResponse } from '../Controller/FetchBotResponce'
+import { useState, useRef, useEffect } from "react";
+import { fetchBotResponse } from "../Controller/FetchBotResponce";
 
 function ChatInterFace() {
   const [messages, setMessages] = useState([
-    { content: 'Hello! How can I help you?', role: 'assistant' }
-  ])
-  const [input, setInput] = useState('')
-  const [isSpeaking, setIsSpeaking] = useState(true)
-  const [isLoading, setIsLoading] = useState(false)
+    { content: "Hello! How can I help you?", role: "assistant" },
+  ]);
+  const [input, setInput] = useState("");
+  const [isSpeaking, setIsSpeaking] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const bottomRef = useRef(null)
+  const bottomRef = useRef(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, isLoading])
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isLoading]);
 
   async function sendMessage() {
-    if (!input.trim() || isLoading) return
+    if (!input.trim() || isLoading) return;
 
     const updatedMessages = [
       ...messages,
-      { content: input.trim(), role: 'user' }
-    ]
+      { content: input.trim(), role: "user" },
+    ];
 
-    setMessages(updatedMessages)
-    setInput('')
-    setIsLoading(true)
+    setMessages(updatedMessages);
+    setInput("");
+    setIsLoading(true);
 
     try {
-      await fetchBotResponse(setMessages, updatedMessages, isSpeaking)
+      await fetchBotResponse(setMessages, updatedMessages, isSpeaking);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
   }
 
@@ -41,11 +41,11 @@ function ChatInterFace() {
         <div>
           <h1 className="text-xl font-semibold">PenGin Assistant</h1>
           <p className="text-sm text-slate-400">
-            {isLoading ? 'Thinking...' : 'Online'}
+            {isLoading ? "Thinking..." : "Online"}
           </p>
         </div>
         <button onClick={() => setIsSpeaking(!isSpeaking)}>
-          TOGGLE SPEAKING : {isSpeaking ? 'ON' : 'OFF'}
+          TOGGLE SPEAKING : {isSpeaking ? "ON" : "OFF"}
         </button>
       </header>
 
@@ -54,11 +54,11 @@ function ChatInterFace() {
         {messages.map((msg, index) => (
           <div
             key={index}
-            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
               className={`max-w-[75%] rounded-2xl px-4 py-3 whitespace-pre-wrap ${
-                msg.role === 'user' ? 'bg-blue-600' : 'bg-slate-800'
+                msg.role === "user" ? "bg-blue-600" : "bg-slate-800"
               }`}
             >
               {msg.content}
@@ -84,9 +84,9 @@ function ChatInterFace() {
             type="text"
             value={input}
             disabled={isLoading}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && sendMessage()}
-            placeholder={isLoading ? 'Waiting...' : 'Type your message...'}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+            placeholder={isLoading ? "Waiting..." : "Type your message..."}
             className="flex-1 bg-slate-800 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
           />
 
@@ -95,12 +95,12 @@ function ChatInterFace() {
             disabled={isLoading}
             className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 px-6 rounded-xl"
           >
-            {isLoading ? '...' : 'Send'}
+            {isLoading ? "..." : "Send"}
           </button>
         </div>
       </footer>
     </div>
-  )
+  );
 }
 
-export default ChatInterFace
+export default ChatInterFace;
