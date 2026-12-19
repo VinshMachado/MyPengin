@@ -1,3 +1,6 @@
 [submodule "LinuxTerminalAssistant"]
 	path = LinuxTerminalAssistant
 	url = https://huggingface.co/machadovinish/LinuxTerminalAssistant
+[submodule "LinuxTerminalAssistantAdapter"]
+	path = LinuxTerminalAssistantAdapter
+	url = https://huggingface.co/machadovinish/LinuxTerminalAssistant

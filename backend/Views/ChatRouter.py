@@ -47,6 +47,6 @@ async def ChatRouter(chat_request: ChatRequest):
 
     chain = prompt | llm | StrOutputParser()
     res = await chain.ainvoke({"question": question, "context": context})
-    #Speak(res)
+    Speak(res)
 
     return {"reply": res}
