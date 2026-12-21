@@ -4,7 +4,8 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 from pydantic import BaseModel
 from Tools.TextToSpeech import Speak;
-from Tools.Commandexecutor import ExecuteInTerminal 
+from Tools.Commandexecutor import ExecuteInTerminal
+from Tools.Commandexecutor import CurrentDirectory; 
 import subprocess
 
 router = APIRouter()
@@ -35,21 +36,25 @@ async def ChatRouter(chat_request: ChatRequest):
 
     # 2-tuple ("user", "...") matching your instruction-style prompt
     prompt = ChatPromptTemplate.from_messages([
-        (
-            "user",
-            "Instruction: You are a terminal assistant. If the user asks you to do a task "
-            "(open an app, install a package, manage files, check system info, and so on), "
-            "reply with only the Linux command that does it, with no explanation. "
-            "If the user is just chatting or asking a general question, reply normally in plain text.\n"
-            "Context: {context}\n"
-            "Input: {question}",
-        ),
-    ])
+    (
+        "system",
+        "You are a terminal assistant. If the user asks you to do a task "
+        "(open an app, install a package, manage files, check system info, and so on), "
+        "reply with only the Linux command that does it, with no explanation. "
+        "If the user is just chatting or asking a general question, reply normally in plain text.\n\n"
+        "Current Directory: {dir}\n"
+        "Context: {context}"
+    ),
+    (
+        "human",
+        "{question}"
+    )
+])
+
 
     chain = prompt | llm | StrOutputParser()
-    res = await chain.ainvoke({"question": question, "context": context})
-    Speak(res)
-    ExecuteInTerminal(res)
+    curdir=CurrentDirectory()
+    res = await chain.ainvoke({"dir":curdir,"question": question, "context": context})
+    data=await ExecuteInTerminal(res)
 
-
-    return {"reply": res}
+    return {"reply": data}
