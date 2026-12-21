@@ -1,29 +1,58 @@
+
 import subprocess
-from Tools.TextToSpeech import Speak;
+import os
+from Tools.TextToSpeech import Speak
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 from langchain_core.output_parsers import StrOutputParser
 import shlex
 
-llm = ChatOllama(model="hf.co/machadovinish/LinuxTerminalAssistant-GGUF:Q4_K_M", temperature=0.1)
+llm = ChatOllama(
+    model="hf.co/machadovinish/LinuxTerminalAssistant-GGUF:Q4_K_M",
+    temperature=0.1
+)
+
 prompt = ChatPromptTemplate.from_messages([
-    ("system", "Provide a short response describing the command execution. Don't repeat the command."),
-    ("human", "Executed command: {command}"),
-    ("system","command output:{output}")
+    ("system", "you are linux terminal assistant pengin"),
+   ("system", "Describe what happened after the command was executed. If an application was opened, say which application was opened. If a directory or file was created, mention what was created. If a file was deleted, mention what was deleted. For other commands, briefly explain their result. Keep the response short and natural. Don't repeat the command."),
+    ("system", "Executed command: {command}"),
+    ("system", "command output:{output}")
 ])
+
 chain = prompt | llm | StrOutputParser()
-async def ExecuteInTerminal(command:str):
+Password=os.getenv("System_Pass")
 
-    try:    
-        arr=shlex.split(command)
-        output=subprocess.run(arr, capture_output=True, text=True,input="technoblade")
+async def ExecuteInTerminal(command: str):
 
-        if output.returncode==0:
+    try:
+        arr = shlex.split(command)
+
+        # Expand ~ in command arguments
+        arr = [
+            os.path.expanduser(arg)
+            for arg in arr
+        ]
+
+        output = subprocess.run(
+            arr,
+            capture_output=True,
+            text=True,
+            input=f"{Password}"
+        )
+
+        if output.returncode == 0:
             print("exectued successfull")
-            res = await chain.ainvoke({"output":output.stdout,"command": command})
+
+            res = await chain.ainvoke({
+                "output": output.stdout,
+                "command": command
+            })
+
             print(res)
             Speak(res)
+
             return res
+
         else:
             print(output.stderr)
             Speak("Somthing Went Wrong")
@@ -32,6 +61,13 @@ async def ExecuteInTerminal(command:str):
         Speak(command)
         return command
 
+
 def CurrentDirectory():
-    output=subprocess.run(["pwd"],capture_output=True, text=True,input="technoblade")
+    output = subprocess.run(
+        ["pwd"],
+        capture_output=True,
+        text=True,
+         input=f"{Password}"
+    )
+
     return output.stdout

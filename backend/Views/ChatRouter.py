@@ -38,7 +38,7 @@ async def ChatRouter(chat_request: ChatRequest):
     prompt = ChatPromptTemplate.from_messages([
     (
         "system",
-        "You are a terminal assistant. If the user asks you to do a task "
+        "You are Pengin a  terminal assistant. If the user asks you to do a task "
         "(open an app, install a package, manage files, check system info, and so on), "
         "reply with only the Linux command that does it, with no explanation. "
         "If the user is just chatting or asking a general question, reply normally in plain text.\n\n"
